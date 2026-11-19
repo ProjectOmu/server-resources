@@ -10,8 +10,8 @@ taskset -cp 14-15 $$ 2>/dev/null || true
 RETENTION="2 week" # 1 month, 1 week, 1 year, etc. Retention period and others are truncated.
 
 FOLDERS=(
-    "folder1",
-    "folder2",
+    "folder1"
+    "folder2"
     "folder3"
 )
 

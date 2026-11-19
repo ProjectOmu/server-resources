@@ -9,8 +9,8 @@ DB_USER="<user>"
 DB_PASS="<password>"
 
 DATABASES=(
-    "database1",
-    "database2",
+    "database1"
+    "database2"
     "database3"
 )
 

@@ -29,7 +29,7 @@ for FOLDER in "${FOLDERS[@]}"; do
         # Check folder exists.
         if [[ ! -d "$FOLDER" ]]; then
             echo "ERROR: Directory does not exist: $FOLDER"
-            continue
+            exit 1
         fi
 
         echo "------------------------------"

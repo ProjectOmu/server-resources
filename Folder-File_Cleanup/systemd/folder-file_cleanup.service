@@ -1,0 +1,10 @@
+[Unit]
+Description=Runs a script to clear files from the SS14 replays directories.
+Wants=folder-file_cleanup.timer
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /path/to/folder-file_cleanup.sh
+
+[Install]
+WantedBy=multi-user.target

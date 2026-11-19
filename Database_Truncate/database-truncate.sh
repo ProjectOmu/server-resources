@@ -22,7 +22,10 @@ ADMIN_LOG_PLAYER_TABLE="admin_log_player"
 
 export PGPASSWORD="$DB_PASS"
 
-CUTOFF_DATE=$(date -d "$RETENTION ago" "+%Y-%m-%d %H:%M:%S")
+CUTOFF_DATE=$(date -d "$RETENTION ago" "+%Y-%m-%d %H:%M:%S") || {
+    echo "ERROR: Invalid retention period format: $RETENTION"
+    exit 1
+}
 
 echo "Retention Period (after this long we kill logs): $RETENTION"
 echo "Cutoff Date: $CUTOFF_DATE"

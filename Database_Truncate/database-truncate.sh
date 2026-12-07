@@ -6,7 +6,7 @@ taskset -cp 14-15 $$ 2>/dev/null || true
 # Webhook Configuration
 WEBHOOK_SEND=0 # Set to 1 for when it starts, 2 for when it finishes, and 3 for both. Leave 0 for no webhook notifications.
 # Set your Webhook URL and message(s). Leaving either empty will disable the webhook notification.
-WEBHOOK_NAME="Replays Cleanup"
+WEBHOOK_NAME="Database Cleanup"
 WEBHOOK_URL=""
 WEBHOOK_START_MESSAGE=""
 WEBHOOK_FINISH_MESSAGE=""

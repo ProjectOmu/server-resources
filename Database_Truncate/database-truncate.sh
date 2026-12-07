@@ -3,6 +3,15 @@
 # Set CPU affinity. You should adjust the CPU cores based on your system's configuration.
 taskset -cp 14-15 $$ 2>/dev/null || true
 
+# Webhook Configuration
+WEBHOOK_SEND=0 # Set to 1 for when it starts, 2 for when it finishes, and 3 for both. Leave 0 for no webhook notifications.
+# Set your Webhook URL and message(s). Leaving either empty will disable the webhook notification.
+WEBHOOK_NAME="Replays Cleanup"
+WEBHOOK_URL=""
+WEBHOOK_START_MESSAGE=""
+WEBHOOK_FINISH_MESSAGE=""
+
+# Database Configuration
 DB_HOST="127.0.0.1" # Leave as this if running this script on your database server.
 DB_PORT="5432"
 DB_USER="<user>"
@@ -14,6 +23,7 @@ DATABASES=(
     "database3"
 )
 
+# Retention and Deletion Configuration
 RETENTION="1 month" # 1 month, 1 week, 1 year, etc. Retention period and others are truncated.
 BATCH_SIZE=250000 # Number of rows to delete in each batch. Adjust based on your system's performance and load.
 TIMESTAMP_COL="date"
@@ -106,6 +116,26 @@ prune_table() {
 
 echo "[$(date)] Starting Batch Prune"
 
+# Report to Webhook.
+if [[ "$WEBHOOK_SEND" -eq 1 || "$WEBHOOK_SEND" -eq 3 ]]; then
+    if [[ -n "$WEBHOOK_URL" && -n "$WEBHOOK_START_MESSAGE" ]]; then
+        echo "[$(date)] Sending Starting Webhook Notification"
+        
+        if curl -fsS --max-time 15 \
+            -H 'Content-type: application/json' \
+            -d "$(jq -n --arg text "$WEBHOOK_START_MESSAGE" \
+              --arg date "$(date)" \
+              --arg name "$WEBHOOK_NAME" \
+              '{username: $name, content: "[\($date)] \($text)"}')" \
+            "$WEBHOOK_URL"; then
+
+            echo "[$(date)] Starting Webhook Notification Sent"
+        else
+            echo "[$(date)] ERROR: Failed to send starting webhook notification"
+        fi
+    fi
+fi
+
 for DB in "${DATABASES[@]}"; do
     (
         echo "------------------------------------------------"
@@ -122,3 +152,22 @@ done
 
 wait
 echo "[$(date)] All operations finished."
+
+# Report to Webhook.
+if [[ "$WEBHOOK_SEND" -eq 2 || "$WEBHOOK_SEND" -eq 3 ]]; then
+    if [[ -n "$WEBHOOK_URL" && -n "$WEBHOOK_FINISH_MESSAGE" ]]; then
+        echo "[$(date)] Sending Webhook Notification"
+        if curl -fsS --max-time 15 \
+            -H 'Content-type: application/json' \
+            -d "$(jq -n --arg text "$WEBHOOK_FINISH_MESSAGE" \
+              --arg date "$(date)" \
+              --arg name "$WEBHOOK_NAME" \
+              '{username: $name, content: "[\($date)] \($text)"}')" \
+            "$WEBHOOK_URL"; then
+            
+            echo "[$(date)] Webhook Notification Sent"
+        else
+            echo "[$(date)] ERROR: Failed to send webhook notification"
+        fi
+    fi
+fi
